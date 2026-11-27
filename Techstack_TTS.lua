@@ -124,7 +124,7 @@ MARKER_SPAWN_DOWN_SHIFT = 0.40
 
 -- Basic/full card differences
 STARTER_PROJECT_CARD_GUIDS = {"3942f1", "358564", "48557f", "9c27f7"}
-STARTER_DEVELOPER_DECK_GUID = "78d613"
+STARTER_DEVELOPER_DECK_GUID = "9c354d"
 PLAYER_UPGRADE_PAIRS = { -- first guid in each pair is the basic version of the card, second is full
     {"cf7ce4", "a76793"},
     {"cf7ce4", "a76793"},
@@ -134,11 +134,11 @@ PLAYER_UPGRADE_PAIRS = { -- first guid in each pair is the basic version of the 
 
 -- Market row configuration
 DEVELOPER_DECK_GUID = "78d613" -- needed for dev deck functionality, but NOTE also enables tag menu (rebuild utility)
-DEV_FULLONLY_GUID = "b4e6a4" -- right now a stopgap for Margaret
+DEV_FULLONLY_GUID = "b4e6a4"
 TECH_DECK_GUID = "873454"
 FULL_TECH_DECK_GUID = "586e8b"
-ANALYST_DECK_GUID = "b25c5a"
-SETBACK_DECK_GUID = nil -- TODO: set when setback deck is ready
+ANALYST_DECK_GUID = "af50f5"
+SETBACK_DECK_GUID = "a92c44"
 COMMUNITYUPGRADE_DECK_GUID = "668e23"
 START_GAME_BUTTON_GUID = "7a82ee"
 START_BASIC_BUTTON_GUID = "79268f"
@@ -189,7 +189,7 @@ DEV_DECK_HOME_ROTATION = nil
 DEV_LAST_DRAG_INFO = nil  -- {guid, dropX} of most-recently dropped developer card
 DEV_RECENTLY_LEFT_HAND = {} -- [guid] = true for a short window after leaving a hand zone
 
-REFERENCE_ROUND_GUIDE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/roundguidev6_1.png"
+REFERENCE_ROUND_GUIDE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/roundguidev6_2.png"
 REFERENCE_CARD_ICON_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/cardguidev6.png"
 REFERENCE_PROJECT_RELEASE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/projectreleasev6.png"
 REFERENCE_ROUND_PANEL_ID = "ref_panel_round_guide"
@@ -6631,18 +6631,29 @@ function handleImprovementDrop(obj)
     -- before TTS physics resolves collisions). +3 in Y puts it well above the table
     -- surface so TTS cannot merge it into any nearby card or deck during the wait.
     obj.setPosition({x = basePos.x, y = basePos.y + 3, z = basePos.z})
+    -- Lock the parked card so TTS physics cannot drop it back during the wait frames.
+    -- Without this, the card falls from y+3 and can settle under or merge with the base
+    -- before the layout fires, producing a mini-deck or a card stuck beneath the base.
+    pcall(function() obj.setLock(true) end)
     stackLog("PARK dropped=" .. objGuid .. " parkedAt y=" .. string.format("%.3f", basePos.y + 3)
         .. " x=" .. string.format("%.3f", basePos.x)
         .. " z=" .. string.format("%.3f", basePos.z))
 
     -- Wait for TTS drop physics to finish settling before we apply the authoritative
-    -- layout. The dropped card is isolated at y+3 so no merging can occur.
+    -- layout. The dropped card is locked at y+3 so no merging can occur.
     Wait.frames(function()
         local liveBase = getObjectFromGUID(baseGuid)
         if not liveBase then
             stackLog("LAYOUT ABORT: base gone guid=" .. baseGuid)
+            -- Unlock the parked card so it isn't stuck floating if the base disappeared.
+            local liveDropped = getObjectFromGUID(objGuid)
+            if liveDropped then pcall(function() liveDropped.setLock(false) end) end
             return
         end
+
+        -- Unlock the parked card before computing layout positions so setPosition can move it.
+        local liveDropped = getObjectFromGUID(objGuid)
+        if liveDropped then pcall(function() liveDropped.setLock(false) end) end
 
         -- Increment counter when improvement is newly dropped on this base (not just re-arranged).
         local priorBase = IMPROVEMENT_PICKUP_BASE_BY_GUID[objGuid]
