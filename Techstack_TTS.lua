@@ -189,7 +189,7 @@ DEV_DECK_HOME_ROTATION = nil
 DEV_LAST_DRAG_INFO = nil  -- {guid, dropX} of most-recently dropped developer card
 DEV_RECENTLY_LEFT_HAND = {} -- [guid] = true for a short window after leaving a hand zone
 
-REFERENCE_ROUND_GUIDE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/roundguidev6_2.png"
+REFERENCE_ROUND_GUIDE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/roundguidev6_22.png"
 REFERENCE_CARD_ICON_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/cardguidev6.png"
 REFERENCE_PROJECT_RELEASE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/projectreleasev6.png"
 REFERENCE_ROUND_PANEL_ID = "ref_panel_round_guide"
@@ -706,6 +706,11 @@ function onChat(message, player)
         local joinName = player.steam_name
         if not joinName or joinName == "" then
             broadcastToColor("Could not read your player name; please try again.", player.color)
+            return false
+        end
+        local existingName = PRE_JOIN_NAMES_BY_COLOR[joinColor]
+        if existingName and existingName ~= joinName then
+            broadcastToColor(string.lower(joinColor) .. " is already registered by " .. existingName .. ". Cannot overwrite.", player.color)
             return false
         end
         PRE_JOIN_NAMES_BY_COLOR[joinColor] = joinName
