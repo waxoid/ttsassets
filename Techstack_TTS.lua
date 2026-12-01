@@ -257,7 +257,7 @@ ROUND3_BASE_ROW_1_POSITIONS = {
 }
 
 -- recruiter pawns blue/yellow/green/purple (normal SWNE clockwise)
-RECRUITER_GUIDS = {"0a923f", "80bce9", "f3ca34", "5ca65e"}
+RECRUITER_GUIDS = {"0a923f", "80bce9", "f3ca34", "5ca65e"} -- also included in asset groups
 RECRUITER_POSITIONS_BASIC = {
     {-13.69, 1.24, 23.05},
     {-13.12, 1.24, 22.96},
@@ -272,6 +272,11 @@ RECRUITER_POSITIONS_FULL = {
 }
 TRACKER_START_DX_FULL = -2.14
 ROUND_MARKER_START_POS_FULL = {x = -15.16, y = 1.44, z = 24.05}
+
+-- GTM arrow counter guids – blue/yellow/green/purple (normal SWNE clockwise) (original arrow in each position is used as a template)
+GTM_TOKENS = {"556d30", "1bf20f", "dde56d", "dec74a"} -- also included in asset groups
+GTM_BOARD_COUNTERS = {"3d02e3", "5b5e31", "6205f3", "3f15d3"} -- also included in asset groups
+GTM_PREV_VALUES = {}  -- [counterGuid] = lastNonZeroValue; persisted across saves
 
 function normalizePlayerNameKey(value)
     return string.lower(tostring(value or ""):gsub("^%s+", ""):gsub("%s+$", ""))
@@ -1876,6 +1881,7 @@ SEAT_ABOVE_DIR = {
     {x=-1, z=0},  -- east (purple)
 }
 
+
 -- Asset groups for each of the 4 player positions.
 -- 1st GUID = main player board, 2nd GUID = counters tile.
 -- (NOTE used for dev cost button attachment and player board proximity detection)
@@ -1884,19 +1890,19 @@ SEAT_ABOVE_DIR = {
 PLAYER_POSITION_ASSET_GROUPS = {
     {
         label = "south",
-        guids = {"cf7ce4", "a76793", "4f7207", "df162a", "103787", "cbfb39", "131c5e", "89c959", "3d02e3", "455985", "0a923f", "6df032", "36e9c7", "560e36", "846b39", "3ec96a", "8d878e", "079912", "331991", "b9fc35", "02cde5", "1a73cc", "691188", "89cd13", "c0408f", "683993", "d0ed0b", "9dd180", "cda923", "49664a"},
+        guids = {"cf7ce4", "a76793", "4f7207", "556d30", "df162a", "103787", "cbfb39", "131c5e", "89c959", "3d02e3", "455985", "0a923f", "6df032", "36e9c7", "560e36", "846b39", "3ec96a", "8d878e", "079912", "331991", "b9fc35", "02cde5", "1a73cc", "691188", "89cd13", "c0408f", "683993", "d0ed0b", "9dd180", "cda923", "49664a"},
     },
     {
         label = "west",
-        guids = {"a2b1bb", "629342", "9e20de", "f9c714", "a61d84", "c79f49", "5b5e31", "4b5411", "cf756d", "b4ad63", "80bce9", "c46283", "6ffe30", "8fc0fb", "c7ad5a", "235928", "db7513", "b66e54", "2e93fd", "c71e6d", "3ffdbf", "c9fa64", "21bca3", "1ee553", "d8da03", "f9485f", "b282e8", "5beced", "bb153b", "f71a3d"},
+        guids = {"a2b1bb", "629342", "9e20de", "1bf20f", "f9c714", "a61d84", "c79f49", "5b5e31", "4b5411", "cf756d", "b4ad63", "80bce9", "c46283", "6ffe30", "8fc0fb", "c7ad5a", "235928", "db7513", "b66e54", "2e93fd", "c71e6d", "3ffdbf", "c9fa64", "21bca3", "1ee553", "d8da03", "f9485f", "b282e8", "5beced", "bb153b", "f71a3d"},
     },
     {
         label = "north",
-        guids = {"169a56", "bec6ed", "712a79", "8de40e", "4f5f51", "2598b0", "ad6628", "3e1b69", "6205f3", "0edcd3", "f3ca34", "6e2572", "41c1f2", "20f2bd", "fccaa8", "72a137", "1dece3", "e66086", "ff80a0", "e85556", "aa3cbd", "83bca7", "e40832", "6a996c", "7695b5", "062638", "6acb1d", "5b41e2", "159425", "0b0eca"},
+        guids = {"169a56", "bec6ed", "712a79", "dde56d", "8de40e", "4f5f51", "2598b0", "ad6628", "3e1b69", "6205f3", "0edcd3", "f3ca34", "6e2572", "41c1f2", "20f2bd", "fccaa8", "72a137", "1dece3", "e66086", "ff80a0", "e85556", "aa3cbd", "83bca7", "e40832", "6a996c", "7695b5", "062638", "6acb1d", "5b41e2", "159425", "0b0eca"},
     },
     {
         label = "east",
-        guids = {"d132c0", "755ddf", "19d6ae", "903c3c", "495422", "1a7c24", "4ed232", "3f15d3", "ce53f7", "7eda46", "5ca65e", "c62cb5", "625438", "1e999d", "3d7c42", "bc1ae5", "e01746", "aef0d0", "593746", "99fb38", "e88a1c", "8eb32b", "138ecd", "f226cc", "363acf", "f71e29", "ab8cd8", "f81aaf", "4baea7", "8e7b68"},
+        guids = {"d132c0", "755ddf", "19d6ae", "dec74a", "903c3c", "495422", "1a7c24", "4ed232", "3f15d3", "ce53f7", "7eda46", "5ca65e", "c62cb5", "625438", "1e999d", "3d7c42", "bc1ae5", "e01746", "aef0d0", "593746", "99fb38", "e88a1c", "8eb32b", "138ecd", "f226cc", "363acf", "f71e29", "ab8cd8", "f81aaf", "4baea7", "8e7b68"},
     },
 }
 
@@ -7028,6 +7034,7 @@ function onSave()
         round3_bases_collected = ROUND3_BASES_COLLECTED,
         passed_by_color = PASSED_BY_COLOR,
         is_basic_mode = IS_BASIC_MODE,
+        gtm_prev_values = GTM_PREV_VALUES,
     }
 
     return JSON.encode(state)
@@ -7066,6 +7073,7 @@ function onLoad(saved_state)
             ROUND3_BASES_COLLECTED = decoded.round3_bases_collected == true
             PASSED_BY_COLOR = decoded.passed_by_color or {}
             IS_BASIC_MODE = decoded.is_basic_mode == true
+            GTM_PREV_VALUES = type(decoded.gtm_prev_values) == "table" and decoded.gtm_prev_values or {}
         end
     end
 
@@ -7194,6 +7202,8 @@ function onLoad(saved_state)
     Wait.frames(function()
         if not isGameStartedWithRoster() then validatePlayerPositionGuids() end
     end, 30)
+
+    gtmStartPolling()
 end
 
 -- (local helper) returns the first unoccupied playable seat color
@@ -11330,4 +11340,181 @@ function attachDevTokenMenus(obj)
         end)
     end)
     if menuOk then _devTokenMenuInitialized[g] = true end
+end
+
+-- ── GTM Arrow Token Sync ─────────────────────────────────────────────────────
+-- When a GTM board counter changes, sync the number of 'GTM'-tagged arrow
+-- tokens on that player's board to match the counter value.
+-- Template arrow (GTM_TOKENS[i]) is cloned to add arrows and is never removed.
+-- Counter reset (→0) is blocked; the previous non-zero value is restored.
+
+function onObjectValueChanged(obj, value)
+    -- GTM counter sync uses gtmStartPolling(); onObjectValueChanged does not fire
+    -- for TTS Tool Counter UI clicks, so no GTM logic lives here.
+end
+
+-- Get the board object for a seat (handles basic/full mode).
+function gtmGetBoard(seatIndex)
+    local group = PLAYER_POSITION_ASSET_GROUPS and PLAYER_POSITION_ASSET_GROUPS[seatIndex]
+    if not group then return nil end
+    local board = getObjectFromGUID(group.guids and group.guids[1] or "")
+    if not board and not IS_BASIC_MODE and PLAYER_BOARD_FULL_GUIDS then
+        board = getObjectFromGUID(PLAYER_BOARD_FULL_GUIDS[seatIndex] or "")
+    end
+    return board
+end
+
+-- South/North boards (seatIndex 1,3): "horizontal" is the X axis.
+-- West/East boards (seatIndex 2,4): "horizontal" is the Z axis.
+function gtmIsHorizontalX(seatIndex)
+    return seatIndex == 1 or seatIndex == 3
+end
+
+-- Collect all 'GTM'-tagged objects within a board's bounding box.
+function gtmGetTokensOnBoard(board)
+    local tokens = {}
+    local okB, bounds = pcall(function() return board.getBounds() end)
+    if not okB or not bounds then return tokens end
+    local cx = (bounds.center and bounds.center.x) or 0
+    local cz = (bounds.center and bounds.center.z) or 0
+    local halfX = (bounds.size and bounds.size.x or 2.0) * 0.6
+    local halfZ = (bounds.size and bounds.size.z or 2.0) * 0.6
+    for _, o in ipairs(getAllObjects()) do
+        if safeHasTag(o, "GTM") then
+            local pos = safeGetPosition(o)
+            if pos and math.abs((pos.x or 0) - cx) <= halfX
+                     and math.abs((pos.z or 0) - cz) <= halfZ then
+                tokens[#tokens + 1] = o
+            end
+        end
+    end
+    return tokens
+end
+
+-- Clone the template arrow into the board's horizontal center strip
+-- (42-58% of board width = center ± 8% of full board width) at a random
+-- height within the board's frame.
+function gtmAddArrow(board, seatIndex, templateGuid)
+    local template = getObjectFromGUID(templateGuid)
+    if not template then return end  -- template gone; silently exit
+    local okB, bounds = pcall(function() return board.getBounds() end)
+    if not okB or not bounds then return end
+    local cx   = (bounds.center and bounds.center.x) or 0
+    local cz   = (bounds.center and bounds.center.z) or 0
+    local sizeX = (bounds.size and bounds.size.x) or 4.0
+    local sizeZ = (bounds.size and bounds.size.z) or 4.0
+    local spawnY = nil
+    pcall(function()
+        local tp = template.getPosition()
+        spawnY = tp and tp.y or nil
+    end)
+    spawnY = spawnY or ((bounds.center and bounds.center.y or 1.0) + 1.5)
+
+    local spawnX, spawnZ
+    if gtmIsHorizontalX(seatIndex) then
+        -- strip = center ± 8% of board width (X); random across 80% of height (Z, ±10% inset)
+        spawnX = cx + (math.random() * 2 - 1) * 0.08 * sizeX
+        spawnZ = cz + (math.random() * 2 - 1) * 0.4  * sizeZ
+    else
+        -- strip = center ± 8% of board depth (Z); random across 80% of height (X, ±10% inset)
+        spawnZ = cz + (math.random() * 2 - 1) * 0.08 * sizeZ
+        spawnX = cx + (math.random() * 2 - 1) * 0.4  * sizeX
+    end
+
+    local rot = nil
+    pcall(function() rot = template.getRotation() end)
+    pcall(function()
+        template.clone({
+            position     = {x = spawnX, y = spawnY + 1.0, z = spawnZ},
+            rotation     = rot,
+            sound        = false,
+            snap_to_grid = false,
+        })
+    end)
+end
+
+-- Remove `count` GTM tokens from the board, preferring the most horizontally
+-- central non-template ones and never deleting the template.
+function gtmRemoveArrows(board, seatIndex, count, templateGuid)
+    local tokens = gtmGetTokensOnBoard(board)
+    local removable = {}
+    for _, o in ipairs(tokens) do
+        if safeGetGuid(o) ~= templateGuid then
+            removable[#removable + 1] = o
+        end
+    end
+    if #removable == 0 then return end
+
+    local okB, bounds = pcall(function() return board.getBounds() end)
+    local cx = okB and bounds and bounds.center and bounds.center.x or 0
+    local cz = okB and bounds and bounds.center and bounds.center.z or 0
+
+    table.sort(removable, function(a, b)
+        local pa = safeGetPosition(a) or {}
+        local pb = safeGetPosition(b) or {}
+        local da, db
+        if gtmIsHorizontalX(seatIndex) then
+            da = math.abs((pa.x or 0) - cx)
+            db = math.abs((pb.x or 0) - cx)
+        else
+            da = math.abs((pa.z or 0) - cz)
+            db = math.abs((pb.z or 0) - cz)
+        end
+        return da > db
+    end)
+
+    for i = 1, math.min(count, #removable) do
+        pcall(function() destroyObject(removable[i]) end)
+    end
+end
+
+-- Adjust GTM arrows on a player's board to match targetCount.
+function gtmSyncArrows(seatIndex, targetCount)
+    local templateGuid = GTM_TOKENS and GTM_TOKENS[seatIndex]
+    if not templateGuid then return end
+    local board = gtmGetBoard(seatIndex)
+    if not board then return end
+    local tokens = gtmGetTokensOnBoard(board)
+    local delta = targetCount - #tokens
+    if delta > 0 then
+        for _ = 1, delta do
+            gtmAddArrow(board, seatIndex, templateGuid)
+        end
+    elseif delta < 0 then
+        gtmRemoveArrows(board, seatIndex, -delta, templateGuid)
+    end
+end
+
+-- Poll GTM board counters every 1.5 s and sync arrow tokens when the value
+-- settles.  The interval acts as a natural debounce: rapid clicks produce only
+-- one sync at the final value.  Counter reset to 0 is treated as accidental and
+-- restored immediately to the last known non-zero value without touching tokens
+-- (skipped on fresh game before any value has been recorded).
+function gtmStartPolling()
+    local POLL_INTERVAL = 1.5
+    local function poll()
+        for i, guid in ipairs(GTM_BOARD_COUNTERS or {}) do
+            local obj = getObjectFromGUID(guid)
+            if obj then
+                local ok, value = pcall(function() return obj.getValue() end)
+                if ok and type(value) == "number" then
+                    local iValue = math.floor(value)
+                    if iValue == 0 then
+                        local prevValue = GTM_PREV_VALUES[guid]
+                        if prevValue then
+                            Wait.frames(function()
+                                local live = getObjectFromGUID(guid)
+                                if live then pcall(function() live.setValue(prevValue) end) end
+                            end, 2)
+                        end
+                    elseif iValue ~= (GTM_PREV_VALUES[guid] or -1) then
+                        GTM_PREV_VALUES[guid] = iValue
+                        gtmSyncArrows(i, iValue)
+                    end
+                end
+            end
+        end
+        Wait.time(poll, POLL_INTERVAL)
+    end
+    Wait.time(poll, 2.0)
 end
