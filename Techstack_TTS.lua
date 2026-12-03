@@ -189,7 +189,7 @@ DEV_DECK_HOME_ROTATION = nil
 DEV_LAST_DRAG_INFO = nil  -- {guid, dropX} of most-recently dropped developer card
 DEV_RECENTLY_LEFT_HAND = {} -- [guid] = true for a short window after leaving a hand zone
 
-REFERENCE_ROUND_GUIDE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/roundguidev6_22.png"
+REFERENCE_ROUND_GUIDE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/roundguidev6_25.png"
 REFERENCE_CARD_ICON_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/cardguidev6.png"
 REFERENCE_PROJECT_RELEASE_URL = "https://raw.githubusercontent.com/waxoid/ttsassets/main/projectreleasev6.png"
 REFERENCE_ROUND_PANEL_ID = "ref_panel_round_guide"
@@ -643,6 +643,23 @@ function updatePassHud()
     local orderedEntries = getHudOrderedEntries()
     local tintByColor = PLAYER_TINTS or {}
     local startingColor = getStartingPlayerColorFromToken(orderedEntries)
+
+    -- Rotate list so starting player is first, preserving SWNE order
+    if startingColor then
+        local startIdx = nil
+        for i, e in ipairs(orderedEntries) do
+            if e.color == startingColor then startIdx = i; break end
+        end
+        if startIdx and startIdx > 1 then
+            local n = #orderedEntries
+            local rotated = {}
+            for i = 0, n - 1 do
+                rotated[i + 1] = orderedEntries[(startIdx - 1 + i) % n + 1]
+            end
+            orderedEntries = rotated
+        end
+    end
+
     for i = 1, PASS_HUD_MAX_LINES do
         local lineId = "pass_hud_line_" .. tostring(i)
         local entry = orderedEntries[i]
@@ -1310,7 +1327,7 @@ function buildReferencePanelsXml()
         ..         '<Image id="pr_panel_img" image="' .. pr .. '" preserveAspect="true" width="1600" height="860" rectAlignment="MiddleCenter" offsetXY="0 -20" />'
         ..     '</Panel>'
         .. '</Panel>'
-        .. '<Panel id="pass_hud_panel" active="true" width="198" height="132" rectAlignment="LowerRight" offsetXY="-20 70" color="#00000066" outline="#FFFFFF22" outlineSize="1 1" allowDragging="false" returnToOriginalPositionWhenReleased="false">'
+        .. '<Panel id="pass_hud_panel" active="true" width="198" height="132" rectAlignment="UpperRight" offsetXY="-8 -130" color="#00000066" outline="#FFFFFF22" outlineSize="1 1" allowDragging="false" returnToOriginalPositionWhenReleased="false">'
         ..     '<Text id="pass_hud_line_1" text="" fontSize="16" color="#FFFFFF" alignment="UpperRight" rectAlignment="UpperRight" offsetXY="-8 -10" />'
         ..     '<Text id="pass_hud_line_2" text="" fontSize="16" color="#FFFFFF" alignment="UpperRight" rectAlignment="UpperRight" offsetXY="-8 -38" />'
         ..     '<Text id="pass_hud_line_3" text="" fontSize="16" color="#FFFFFF" alignment="UpperRight" rectAlignment="UpperRight" offsetXY="-8 -66" />'
