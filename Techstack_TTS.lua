@@ -485,9 +485,9 @@ end
 
 -- (local helper) rebuilds the ordered player list cache used by the pass HUD
 function rebuildHudPlayerCache()
-    if STARTED_PLAYER_COLORS and #STARTED_PLAYER_COLORS > 0 then
-        local entries = {}
+    local entries = {}
 
+    if STARTED_PLAYER_COLORS and #STARTED_PLAYER_COLORS > 0 then
         for _, color in ipairs(STARTED_PLAYER_COLORS) do
             local p = getPlayerByColorSafe(color)
             local pos = getPrimaryHandPositionForPlayer(p)
@@ -497,50 +497,41 @@ function rebuildHudPlayerCache()
             if liveName and liveName ~= "" and next(HOTSEAT_ORIGINAL_COLOR_BY_NAME) == nil then
                 STARTED_PLAYER_NAME_BY_COLOR[color] = liveName
             end
-
             local displayName = STARTED_PLAYER_NAME_BY_COLOR[color] or (liveName and liveName ~= "" and liveName or color)
             table.insert(entries, {color = color, name = displayName, pos = pos})
         end
-
-        HUD_PLAYER_CACHE = entries
-        return
-    end
-
-    local entries = {}
-    local okPlayers, players = pcall(function()
-        return Player.getPlayers()
-    end)
-    if okPlayers and players then
-        for _, p in ipairs(players) do
-            local color = p and p.color or nil
-            if color then
-                local pos = getPrimaryHandPositionForPlayer(p)
-                local name = tostring((p.steam_name and p.steam_name ~= "") and p.steam_name or color)
-                table.insert(entries, {color = color, name = name, pos = pos})
+    else
+        local okPlayers, players = pcall(function()
+            return Player.getPlayers()
+        end)
+        if okPlayers and players then
+            for _, p in ipairs(players) do
+                local color = p and p.color or nil
+                if color then
+                    local pos = getPrimaryHandPositionForPlayer(p)
+                    local name = tostring((p.steam_name and p.steam_name ~= "") and p.steam_name or color)
+                    table.insert(entries, {color = color, name = name, pos = pos})
+                end
             end
         end
-    end
 
-    -- Add pre-join registrations for players not currently seated
-    if PRE_JOIN_NAMES_BY_COLOR and next(PRE_JOIN_NAMES_BY_COLOR) ~= nil then
-        local liveEntryColors = {}
-        for _, e in ipairs(entries) do
-            liveEntryColors[e.color] = true
-        end
-        for rawColor, preJoinName in pairs(PRE_JOIN_NAMES_BY_COLOR) do
-            local c = normalizePlayerColorLabel(rawColor)
-            if c and not liveEntryColors[c] then
-                table.insert(entries, {color = c, name = tostring(preJoinName or c) .. " (joined)", pos = nil})
+        -- Add pre-join registrations for players not currently seated
+        if PRE_JOIN_NAMES_BY_COLOR and next(PRE_JOIN_NAMES_BY_COLOR) ~= nil then
+            local liveEntryColors = {}
+            for _, e in ipairs(entries) do
+                liveEntryColors[e.color] = true
+            end
+            for rawColor, preJoinName in pairs(PRE_JOIN_NAMES_BY_COLOR) do
+                local c = normalizePlayerColorLabel(rawColor)
+                if c and not liveEntryColors[c] then
+                    table.insert(entries, {color = c, name = tostring(preJoinName or c) .. " (joined)", pos = nil})
+                end
             end
         end
     end
 
     if #entries <= 1 then
-        local single = {}
-        for _, e in ipairs(entries) do
-            table.insert(single, e)
-        end
-        HUD_PLAYER_CACHE = single
+        HUD_PLAYER_CACHE = entries
         return
     end
 
@@ -554,9 +545,7 @@ function rebuildHudPlayerCache()
     end
     if n == 0 then
         table.sort(entries, function(a, b) return a.color < b.color end)
-        local fallback = {}
-        for _, e in ipairs(entries) do table.insert(fallback, e) end
-        HUD_PLAYER_CACHE = fallback
+        HUD_PLAYER_CACHE = entries
         return
     end
     cx = cx / n
@@ -599,11 +588,7 @@ function rebuildHudPlayerCache()
         return a.color < b.color
     end)
 
-    local ordered = {}
-    for _, e in ipairs(entries) do
-        table.insert(ordered, e)
-    end
-    HUD_PLAYER_CACHE = ordered
+    HUD_PLAYER_CACHE = entries
 end
 
 -- (local helper) returns the cached ordered player entries for the pass HUD
