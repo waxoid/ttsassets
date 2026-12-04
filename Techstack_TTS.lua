@@ -6100,9 +6100,19 @@ function onObjectDrop(player_color, obj)
             end
             local r2z = IS_BASIC_MODE and ROUND2_MARKER_Z_BASIC or ROUND2_MARKER_Z
             local playerCount = STARTED_PLAYER_COLORS and #STARTED_PLAYER_COLORS or 0
-            if playerCount >= 1 and playerCount <= 2
-                and math.abs((markerPos.z or 0) - r2z) <= ROUND3_MARKER_Z_TOLERANCE then
-                broadcastToAll("If a new neutral stack is required by open source, right-click on a base card and select 'Add as neutral stack'", {1, 1, 0.6})
+            if math.abs((markerPos.z or 0) - r2z) <= ROUND3_MARKER_Z_TOLERANCE then
+                broadcastToAll("Round 2 \xe2\x80\x93 rotate the starting player token (MP3 player), gain income and pay staff\nTip: use 'tally costs and income' to display developer costs and stack income, then manually review cards to add remaining staff costs and income", {1, 1, 1})
+                if playerCount >= 1 and playerCount <= 2 then
+                    Wait.time(function()
+                        local openSourceMsg
+                        if playerCount == 1 then
+                            openSourceMsg = "2 open source updates, then check if you can play a neutral stack card from the market"
+                        else
+                            openSourceMsg = "1 open source update"
+                        end
+                        broadcastToAll("Once staff is paid, add " .. openSourceMsg .. " (see Rules tab in the Notebook)\nIf a new neutral stack is required by open source, right-click on a base card and select 'Add as neutral stack'", {1, 1, 0.6})
+                    end, 4)
+                end
             end
         end, 10)
     end
@@ -8856,6 +8866,31 @@ runStartStep("shuffle starter developer", function() randomizeDeckByGuid(STARTER
             local ok, rpos = pcall(function() return rm.getPosition() end)
             if ok and rpos then ROUND_MARKER_PICKUP_POS = rpos end
         end
+        local startColor = getStartingPlayerColorFromToken(HUD_PLAYER_CACHE or {})
+        local startName = (startColor and STARTED_PLAYER_NAME_BY_COLOR and STARTED_PLAYER_NAME_BY_COLOR[startColor] and STARTED_PLAYER_NAME_BY_COLOR[startColor] ~= "" and STARTED_PLAYER_NAME_BY_COLOR[startColor]) or startColor or "Unknown"
+        broadcastToAll("Game started\nStarting player is " .. tostring(startName), {0.8, 0.95, 0.8})
+        Wait.time(function()
+            if isBasicMode then
+                broadcastToAll("Choose 4 of 8 tech cards and discard the rest\nKeep the 2 Senior Developer cards as your developer hand", {1, 1, 1})
+            else
+                broadcastToAll("Choose 4 of 8 tech cards and discard the rest\nKeep 2 of 4 Senior Developer cards for your developer hand", {1, 1, 1})
+            end
+            Wait.time(function()
+                if isBasicMode then
+                    broadcastToAll("Tip: your starter card (yellow-green icon at top) can help your company get started with +$5 in income", {1, 1, 0.8})
+                else
+                    broadcastToAll("Tip: you start with 1 GTM arrow; to support additional releases in round 1, play cards that grant brand or GTM, or use the Innovation Sprint standard project", {1, 1, 0.8})
+                end
+                Wait.time(function()
+                    local pc = STARTED_PLAYER_COLORS and #STARTED_PLAYER_COLORS or 0
+                    local marketSlot = pc <= 2 and "two leftmost cards" or "leftmost card"
+                    broadcastToAll("Round 1 starts with Planning: place $1 on the leftmost developer in the talent row and on the " .. marketSlot .. " in the card market, then each player claims one of the first two cards in the market (in brand range), starting with " .. tostring(startName), {1, 1, 1})
+                    Wait.time(function()
+                        broadcastToAll("Right-click on the tabletop, on cards, on money and on developer tokens to access additional game utilities and references\nLinks to the full rules and instructions are in the Rules tab of the Notebook", {0.8, 0.9, 1.0})
+                    end, 4)
+                end, 4)
+            end, 4)
+        end, 4)
     end)
 end
 
@@ -9202,7 +9237,7 @@ function collectRound3StartingBasesIfEligible()
     local function finalizeRound3Collect()
         ROUND3_BASES_COLLECTED = true
         pcall(function()
-            broadcastToAll("Round 3 – remaining base cards moved to NW\nFirst checkpoint at the end of this round", {1, 1, 1})
+            broadcastToAll("Round 3 – remaining base cards moved to the northwest table corner (they may still be built)\nFirst checkpoint at the end of this round", {1, 1, 1})
         end)
         stackLog("round3 base tidy-up complete")
 
