@@ -11383,7 +11383,7 @@ function attachDevTokenMenus(obj)
                 promoteDevToken(obj, player_color)
             end)
         end
-        obj.addContextMenuItem("Mark for efficiency", function(player_color)
+        obj.addContextMenuItem("Mark for +1 efficiency", function(player_color)
             toggleDevTokenEfficiency(obj)
         end)
     end)
