@@ -277,6 +277,8 @@ ROUND_MARKER_START_POS_FULL = {x = -15.16, y = 1.44, z = 24.05}
 GTM_TOKENS = {"556d30", "1bf20f", "dde56d", "dec74a"} -- also included in asset groups
 GTM_BOARD_COUNTERS = {"3d02e3", "5b5e31", "6205f3", "3f15d3"} -- also included in asset groups
 GTM_PREV_VALUES = {}  -- [counterGuid] = lastNonZeroValue; persisted across saves
+REMINDER_GTM_REMOVAL_SHOWN = false   -- persisted; suppresses after first GTM-removal rule reminder
+REMINDER_EFFICIENCY_DISC_SHOWN = false  -- persisted; suppresses after first efficiency disc tip
 
 function normalizePlayerNameKey(value)
     return string.lower(tostring(value or ""):gsub("^%s+", ""):gsub("%s+$", ""))
@@ -7047,6 +7049,8 @@ function onSave()
         passed_by_color = PASSED_BY_COLOR,
         is_basic_mode = IS_BASIC_MODE,
         gtm_prev_values = GTM_PREV_VALUES,
+        reminder_gtm_removal_shown = REMINDER_GTM_REMOVAL_SHOWN,
+        reminder_efficiency_disc_shown = REMINDER_EFFICIENCY_DISC_SHOWN,
     }
 
     return JSON.encode(state)
@@ -7086,6 +7090,8 @@ function onLoad(saved_state)
             PASSED_BY_COLOR = decoded.passed_by_color or {}
             IS_BASIC_MODE = decoded.is_basic_mode == true
             GTM_PREV_VALUES = type(decoded.gtm_prev_values) == "table" and decoded.gtm_prev_values or {}
+            REMINDER_GTM_REMOVAL_SHOWN = decoded.reminder_gtm_removal_shown == true
+            REMINDER_EFFICIENCY_DISC_SHOWN = decoded.reminder_efficiency_disc_shown == true
         end
     end
 
@@ -9326,6 +9332,11 @@ end
 function onObjectSpawn(obj)
     local objGuid = safeGetGuid(obj)
 
+    if not REMINDER_EFFICIENCY_DISC_SHOWN and safeHasTag(obj, "efficiencydisc") then
+        REMINDER_EFFICIENCY_DISC_SHOWN = true
+        broadcastToAll("Tip: right-click on developer tokens and select 'Mark for +1 efficiency' as a shortcut to moving efficiency discs with dev tokens (while still using the disc tokens to track available +1 boosts on cards where needed)", {0.8, 0.9, 1.0})
+    end
+
     Wait.frames(function()
         local okSpawnMenus, spawnMenusErr = pcall(function()
             local liveObj = objGuid and getObjectFromGUID(objGuid) or nil
@@ -11502,6 +11513,10 @@ function gtmRemoveArrows(board, seatIndex, count, templateGuid)
 
     for i = 1, math.min(count, #removable) do
         pcall(function() destroyObject(removable[i]) end)
+    end
+    if not REMINDER_GTM_REMOVAL_SHOWN then
+        REMINDER_GTM_REMOVAL_SHOWN = true
+        broadcastToAll("Rule reminder: when GTM decreases during Release, remove a GTM arrow that has not yet been used if available, rather than one that has already been expended", {1, 1, 0.8})
     end
 end
 
