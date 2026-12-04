@@ -6103,7 +6103,7 @@ function onObjectDrop(player_color, obj)
             local r2z = IS_BASIC_MODE and ROUND2_MARKER_Z_BASIC or ROUND2_MARKER_Z
             local playerCount = STARTED_PLAYER_COLORS and #STARTED_PLAYER_COLORS or 0
             if math.abs((markerPos.z or 0) - r2z) <= ROUND3_MARKER_Z_TOLERANCE then
-                broadcastToAll("Round 2 \xe2\x80\x93 rotate the starting player token (MP3 player), gain income and pay staff\nTip: use 'tally costs and income' to display developer costs and stack income, then manually review cards to add remaining staff costs and income", {1, 1, 1})
+                broadcastToAll("Round 2 – rotate the starting player token (MP3 player), gain income and pay staff\nTip: use 'tally costs and income' to display developer costs and stack income, then manually review cards to add remaining staff costs and income", {1, 1, 1})
                 if playerCount >= 1 and playerCount <= 2 then
                     Wait.time(function()
                         local openSourceMsg
@@ -8883,14 +8883,20 @@ runStartStep("shuffle starter developer", function() randomizeDeckByGuid(STARTER
             end
             Wait.time(function()
                 if isBasicMode then
-                    broadcastToAll("Tip: your starter card (yellow-green icon at top) can help your company get started with +$5 in income", {1, 1, 0.8})
+                    broadcastToAll("Tip: your starter card (green corners) can help your company get started with +$5 in income", {1, 1, 0.8})
                 else
                     broadcastToAll("Tip: you start with 1 GTM arrow; to support additional releases in round 1, play cards that grant brand or GTM, or use the Innovation Sprint standard project", {1, 1, 0.8})
                 end
                 Wait.time(function()
                     local pc = STARTED_PLAYER_COLORS and #STARTED_PLAYER_COLORS or 0
                     local marketSlot = pc <= 2 and "two leftmost cards" or "leftmost card"
-                    broadcastToAll("Round 1 starts with Planning: place $1 on the leftmost developer in the talent row and on the " .. marketSlot .. " in the card market, then each player claims one of the first two cards in the market (in brand range), starting with " .. tostring(startName), {1, 1, 1})
+                    local claimSuffix
+                    if pc == 1 then
+                        claimSuffix = "then claim one of the first two cards in the market (in brand range)"
+                    else
+                        claimSuffix = "then each player claims one of the first two cards in the market (in brand range), starting with " .. tostring(startName)
+                    end
+                    broadcastToAll("Round 1 starts with Planning: place $1 on the leftmost developer in the talent row and on the " .. marketSlot .. " in the card market, " .. claimSuffix, {1, 1, 1})
                     Wait.time(function()
                         broadcastToAll("Right-click on the tabletop, on cards, on money and on developer tokens to access additional game utilities and references\nLinks to the full rules and instructions are in the Rules tab of the Notebook", {0.8, 0.9, 1.0})
                     end, 4)
@@ -9334,7 +9340,7 @@ function onObjectSpawn(obj)
 
     if not REMINDER_EFFICIENCY_DISC_SHOWN and safeHasTag(obj, "efficiencydisc") then
         REMINDER_EFFICIENCY_DISC_SHOWN = true
-        broadcastToAll("Tip: right-click on developer tokens and select 'Mark for +1 efficiency' as a shortcut to moving efficiency discs with dev tokens (while still using the disc tokens to track available +1 boosts on cards where needed)", {0.8, 0.9, 1.0})
+        broadcastToAll("Tip: right-click on developer tokens and select 'Mark for +1 efficiency' as an easier way to mark tokens with increased developer strength (use the discs to track counts of +1 efficiency tokens on cards that grant them)", {0.8, 0.9, 1.0})
     end
 
     Wait.frames(function()
